@@ -47,12 +47,13 @@ def rerank(s_base: np.ndarray, s_kg: np.ndarray, gate: float,
     r_kg = rank01(s_kg)
     key = g * r_kg[mid] + (1.0 - g) * r_base[mid]
 
-    # 把 mid 段映射回 [q_lo, q_hi) 区间，保证 hi > mid > lo 的分段关系不被打乱
+    # 把 mid 段映射回 (q_lo, q_hi) 开区间，保证与 hi/lo 段严格不交叉
     q_lo = float(s_base[lab == 1].min())
     q_hi = float(s_base[lab == 2].min()) if (lab == 2).any() else float(s_base.max()) + 1e-6
     span = max(q_hi - q_lo, 1e-9)
+    frac = (key - key.min()) / max(key.max() - key.min(), 1e-12)
     out = s_base.copy()
-    out[mid] = q_lo + span * (key - key.min()) / max(key.max() - key.min(), 1e-12)
+    out[mid] = q_lo + span * (1e-3 + 9.98e-1 * frac)
     return out
 
 
