@@ -66,15 +66,19 @@ def load_kg(name: str, keep: np.ndarray):
     elif name == "WADI":
         import kg_wadi as K
 
+        _cols_txt = Path(str(K.COLS)).read_text(encoding="utf-8").splitlines()
+        _idx = {c: i for i, c in enumerate(_cols_txt)}
         for a, b in K.build_edges():
-            if a in K.IDX and b in K.IDX:
-                e = m(K.IDX[a], K.IDX[b])
+            if a in _idx and b in _idx:
+                e = m(_idx[a], _idx[b])
                 if e:
                     edges.append(e)
     elif name == "BATADAL":
+        import datasets as _D
         import pandas as pd
 
-        cols = pd.read_csv(ROOT / "数据集" / "BATADAL" / "columns.csv")["column"].tolist() \
+        _cp = Path(str(_D.ROOT)) / "BATADAL" / "columns.csv"
+        cols = pd.read_csv(_cp)["column"].tolist() if _cp.exists() else None \
             if (ROOT / "数据集" / "BATADAL" / "columns.csv").exists() else None
         if cols is not None:
             idx = {c: i for i, c in enumerate(cols)}
