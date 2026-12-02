@@ -1,4 +1,4 @@
-"""KGCorr 自检：验证关键性质（无需 pytest）。
+"""KGAD 自检：验证关键性质（无需 pytest）。
 
 运行：python tests/run_selfcheck.py
 """
@@ -11,7 +11,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kgcorr.fusion import bands, conformal_fuse, conformal_pvalues, rank01, rerank  # noqa: E402
+from kgad.fusion import bands, conformal_fuse, conformal_pvalues, rank01, rerank  # noqa: E402
 
 
 def same_ranking(a: np.ndarray, b: np.ndarray) -> bool:
@@ -77,7 +77,7 @@ def test_rank01_bounds() -> None:
 
 
 if __name__ == "__main__":
-    print("KGCorr 自检：")
+    print("KGAD 自检：")
     test_gate_zero_identity()
     test_band_boundaries()
     test_conformal_pvalue_range()

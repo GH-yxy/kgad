@@ -1,6 +1,6 @@
-# KGCorr 实验设计文档
+# KGAD 实验设计文档
 
-**Knowledge-Graph Residual Correction (KGCorr)**：一个与底座检测器解耦的、基于物理知识图谱的异常分数校正插件。
+**Knowledge-Graph Residual Correction (KGAD)**：一个与底座检测器解耦的、基于物理知识图谱的异常分数校正插件。
 
 > 版本：v0.1（2026-12-02）
 > 状态：设计定稿，待实现验证
@@ -263,7 +263,7 @@ s = sqrt( mean_{t∈win, c} z_{t,c}² )
 | 纯底座 | B1–B7 |
 | 纯统计 | max\|z\|, mean\|z\|, PCA-Mahalanobis, GMM |
 | 深度基线 | USAD, TranAD, Anomaly Transformer, TimesNet |
-| **本方法** | B1–B7 + KGCorr（mode A/B） |
+| **本方法** | B1–B7 + KGAD（mode A/B） |
 
 **报告**：AP / AUC（3 seed 均值 ± 标准差），并对每个数据集标注排名。
 
@@ -486,12 +486,12 @@ rescue = #{t ∈ mid, y_t=1, s_out(t) 反超的 mid 正常窗口数 > 0} / #{t �
 ### 8.1 仓库结构
 
 ```
-kgcorr/
+kgad/
 ├── README.md
 ├── docs/
 │   ├── experiment-design.md      ← 本文档
 │   └── kg-plugin-design.md
-├── kgcorr/
+├── kgad/
 │   ├── __init__.py
 │   ├── base_scores.py            # B1–B5 底座
 │   ├── residuals.py              # KG 条件残差
@@ -553,7 +553,7 @@ kgcorr/
 
 ## 10. 附：与旧管线的区别
 
-| | 旧管线（对比学习 + 质心） | 新方案（KGCorr 插件） |
+| | 旧管线（对比学习 + 质心） | 新方案（KGAD 插件） |
 |---|---|---|
 | 底座 | 自研对比学习编码器 | **任意主流检测器**（B1–B7） |
 | 是否需要训练 | 需要（编码器 + 质心） | **可完全免训练**（B1–B3） |

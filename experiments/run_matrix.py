@@ -15,14 +15,14 @@ from pathlib import Path
 import numpy as np
 
 # ---- 路径：项目根（含 exp/ 与 data_processed/）与本仓库根
-ROOT = Path(os.environ.get("KGCORR_ROOT",
+ROOT = Path(os.environ.get("KGAD_ROOT",
                            r"C:\Users\mrdg\Desktop\因果多质心的知识图谱锚定与校正夹"))
 sys.path.insert(0, str(ROOT / "exp"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from kgcorr.base_scores import build as build_base, window_labels  # noqa: E402
-from kgcorr.metrics import bootstrap_delta_ap, evaluate  # noqa: E402
-from kgcorr.plugin import KGPlugin  # noqa: E402
+from kgad.base_scores import build as build_base, window_labels  # noqa: E402
+from kgad.metrics import bootstrap_delta_ap, evaluate  # noqa: E402
+from kgad.plugin import KGPlugin  # noqa: E402
 
 CFG = {  # dataset: (W, S, lag)
     "SWaT": (100, 50, 1),

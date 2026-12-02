@@ -1,4 +1,4 @@
-# KGCorr
+# KGAD
 
 **Knowledge-Graph Residual Correction** — 一个与底座检测器解耦的、基于物理知识图谱（KG）的异常分数校正插件。
 
@@ -14,11 +14,11 @@
 - 审稿人质疑："为什么用对比学习？"；
 - 无法证明 KG 本身的价值。
 
-KGCorr 把底座换成**任意主流无监督检测器**，只保留 KG 校正作为唯一贡献点：
+KGAD 把底座换成**任意主流无监督检测器**，只保留 KG 校正作为唯一贡献点：
 
 ```
 任意底座 ──→ s_base ──┐
-                      ├──→ KGCorr ──→ s_out
+                      ├──→ KGAD ──→ s_out
 正常数据 + KG ────────┘
 ```
 
@@ -52,8 +52,8 @@ KGCorr 把底座换成**任意主流无监督检测器**，只保留 KG 校正�
 ## 快速开始
 
 ```python
-from kgcorr.base_scores import MaxSqrtZ
-from kgcorr.plugin import KGPlugin
+from kgad.base_scores import MaxSqrtZ
+from kgad.plugin import KGPlugin
 
 base = MaxSqrtZ(W=100, S=50).fit(X_train)
 s_base = base.score(X_test)                       # (n,) 窗口分数
@@ -67,11 +67,11 @@ s_out = plugin.transform(X_test, s_base)          # (n,) 校正分数
 ## 目录
 
 ```
-kgcorr/
+kgad/
 ├── docs/
 │   ├── experiment-design.md    # 完整实验设计（E0–E7、消融、合成实验、判定标准）
 │   └── kg-plugin-design.md     # 插件设计细节
-├── kgcorr/
+├── kgad/
 │   ├── base_scores.py          # B1–B5 底座
 │   ├── residuals.py            # KG 条件残差（待实现）
 │   ├── plugin.py               # KGPlugin（待实现）
