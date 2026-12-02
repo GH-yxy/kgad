@@ -286,3 +286,36 @@
 | gmm | +0.0565 |
 
 **5/5 底座一致为正**。
+
+---
+
+## 2026-12-02 · E1-D：深度底座接入残差通道
+
+把 HAI 的 `+res_abs` 增广数据（60 原始 + 21 残差 = 81 通道）落盘成标准 npy，
+用**同一份适配器、同一协议**跑 USAD / Anomaly Transformer。
+
+- 产物：`data_processed/HAI_AUG/`、`baseline_data/HAI_AUG/`
+- 命令：
+  ```bash
+  python experiments/prep_hai_aug.py
+  python exp/run_official_usad.py --data HAI_AUG --seed 0
+  python exp/run_anomaly_transformer.py --data HAI_AUG --seed 0 --batch 128 --epochs 10
+  ```
+
+### 结果（HAI，seed 0）
+
+| 底座 | 原始 HAI | **+res_abs** | ΔAP | ΔAUC |
+|---|---|---|---|---|
+| USAD | AP 0.344 / AUC 0.691 | **AP 0.472 / AUC 0.792** | **+0.128** | **+0.101** |
+| Anomaly Transformer | AP 0.519 / AUC 0.843 | 10 epoch 重跑中 | — | — |
+
+**USAD 提升 +0.128 AP**，说明残差通道注入对**深度检测器**同样有效。
+
+> ⚠️ 注意：USAD 适配器 epoch 固定（内部），对比公平；
+> AT 第一次跑用了 3 epoch（原始基线是 10 epoch），结果不可比，正在用 10 epoch 重跑。
+
+### 待办
+
+- AT 10 epoch 结果
+- 3 seed 复现（论文表需要均值±标准差）
+- 无 KG 对照：HAI 原始 60 通道 + **21 个随机残差通道**（同维度，验证不是"加通道"效应）
