@@ -31,7 +31,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--datasets", default="SWaT")
     ap.add_argument("--bases", default="max-sqrt-z,mean-abs-z,rms-z,pca-mahalanobis,gmm")
-    ap.add_argument("--kg", default="phys", choices=["phys", "random"])
+    ap.add_argument("--kg", default="phys",
+                    choices=["phys", "random", "rand_parent", "shuffle"])
     args = ap.parse_args()
     RESULTS.mkdir(parents=True, exist_ok=True)
     reg = RESULTS / "augment-registry.jsonl"
@@ -40,11 +41,25 @@ def main() -> int:
         W, S, lag = CFG[ds_name]
         Xtr, Xte, y_all, keep = load_dataset(ds_name)
         edges = load_kg(ds_name, keep)
+        C = Xtr.shape[1]
+        rng = np.random.default_rng(0)
         if args.kg == "random":
-            rng = np.random.default_rng(0)
-            C = Xtr.shape[1]
             edges = [tuple(int(v) for v in rng.choice(C, 2, replace=False))
                      for _ in range(len(edges) or 20)]
+        elif args.kg == "rand_parent":
+            # 同子节点、随机父节点：检验"父节点身份"是否重要
+            new = []
+            for _p, c in edges:
+                pp = int(rng.integers(0, C))
+                while pp == c:
+                    pp = int(rng.integers(0, C))
+                new.append((pp, c))
+            edges = sorted(set(new))
+        elif args.kg == "shuffle":
+            # 打乱父节点：保留"父节点集合"的分布，但重新指派给子节点
+            parents = [p_ for p_, _c in edges]
+            rng.shuffle(parents)
+            edges = [(parents[i], edges[i][1]) for i in range(len(edges))]
         if not edges:
             print("  [跳过] %s 没有可用 KG 边" % ds_name, flush=True)
             continue

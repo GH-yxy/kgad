@@ -77,20 +77,15 @@ def load_kg(name: str, keep: np.ndarray):
         import datasets as _D
         import pandas as pd
 
+        from kgad.kg_batadal import build_edges as _bat_edges
+
         _cp = Path(str(_D.ROOT)) / "BATADAL" / "columns.csv"
-        cols = pd.read_csv(_cp)["column"].tolist() if _cp.exists() else None \
-            if (ROOT / "数据集" / "BATADAL" / "columns.csv").exists() else None
-        if cols is not None:
-            idx = {c: i for i, c in enumerate(cols)}
-            for i in range(1, 12):
-                for a, b in ((f"S_PU{i}", f"F_PU{i}"),):
-                    if a in idx and b in idx:
-                        e = m(idx[a], idx[b])
-                        if e:
-                            edges.append(e)
-            for a, b in (("S_V2", "F_V2"),):
-                if a in idx and b in idx:
-                    e = m(idx[a], idx[b])
+        if _cp.exists():
+            cols = pd.read_csv(_cp)["column"].tolist()
+            _idx = {c: i for i, c in enumerate(cols)}
+            for a, b in _bat_edges():
+                if a in _idx and b in _idx:
+                    e = m(_idx[a], _idx[b])
                     if e:
                         edges.append(e)
     elif name == "HAI":
