@@ -90,3 +90,40 @@ def conformal_fuse(val_base: np.ndarray, test_base: np.ndarray,
     else:
         p_comb = np.minimum(1.0, 2.0 * np.minimum(p_base, p_kg))
     return 1.0 - p_comb
+
+
+def rerank_promote(s_base: np.ndarray, s_kg: np.ndarray, gate: float,
+                   p_hi: float = 0.05, p_lo: float = 0.50,
+                   p_promote: float = 0.30) -> np.ndarray:
+    """模式 A 的单向提升版（rescue-only）。
+
+    只在 mid 段内把 key 最高的 p_promote 比例窗口上移到 mid 顶部，
+    其余窗口保持原有相对顺序 —— 不把任何窗口下调，减少误伤。
+
+    性质：gate=0 时输出与 s_base 排序完全一致。
+    """
+    s_base = np.asarray(s_base, float).ravel()
+    s_kg = np.asarray(s_kg, float).ravel()
+    n = min(len(s_base), len(s_kg))
+    s_base, s_kg = s_base[:n], s_kg[:n]
+
+    lab = bands(s_base, p_hi, p_lo)
+    mid = np.flatnonzero(lab == 1)
+    if len(mid) < 2:
+        return s_base.copy()
+
+    g = float(np.clip(gate, 0.0, 1.0))
+    key = g * rank01(s_kg)[mid] + (1.0 - g) * rank01(s_base)[mid]
+    k = max(1, int(round(p_promote * len(mid))))
+    promote = mid[np.argsort(-key, kind="mergesort")[:k]]
+    rest = mid[~np.isin(mid, promote)]
+    promote = promote[np.argsort(-s_base[promote], kind="mergesort")]
+    rest = rest[np.argsort(-s_base[rest], kind="mergesort")]
+    order = np.concatenate([promote, rest])
+
+    q_lo = float(s_base[lab == 1].min())
+    q_hi = float(s_base[lab == 2].min()) if (lab == 2).any() else float(s_base.max()) + 1e-6
+    span = max(q_hi - q_lo, 1e-9)
+    out = s_base.copy()
+    out[order] = q_lo + span * (1e-3 + 9.98e-1 * np.linspace(1.0, 0.0, len(order)))
+    return out

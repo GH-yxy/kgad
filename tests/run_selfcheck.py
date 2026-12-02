@@ -32,6 +32,20 @@ def test_gate_zero_identity() -> None:
     print("  [OK] A1 保序：gate=0 与原分数排序完全一致")
 
 
+def test_promote_gate_zero_identity() -> None:
+    """rescue-only 模式在 gate=0 时也必须保序。"""
+    from kgad.fusion import rerank_promote
+
+    rng = np.random.default_rng(10)
+    for trial in range(10):
+        n = rng.integers(60, 400)
+        s_base = rng.normal(size=n)
+        s_kg = rng.normal(size=n)
+        out = rerank_promote(s_base, s_kg, gate=0.0)
+        assert same_ranking(s_base, out), "promote gate=0 未保序（trial %d）" % trial
+    print("  [OK] promote 模式 gate=0 保序")
+
+
 def test_band_boundaries() -> None:
     """分段重排后 hi/lo 段不得被 mid 段打乱。"""
     rng = np.random.default_rng(1)
@@ -79,6 +93,7 @@ def test_rank01_bounds() -> None:
 if __name__ == "__main__":
     print("KGAD 自检：")
     test_gate_zero_identity()
+    test_promote_gate_zero_identity()
     test_band_boundaries()
     test_conformal_pvalue_range()
     test_conformal_fuse_no_worse_than_single()

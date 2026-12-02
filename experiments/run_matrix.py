@@ -127,6 +127,7 @@ def main() -> int:
     ap.add_argument("--bases", default="max-sqrt-z,mean-abs-z,rms-z,pca-mahalanobis")
     ap.add_argument("--modes", default="rerank")
     ap.add_argument("--kg", default="phys", choices=["phys", "random", "none"])
+    ap.add_argument("--gate-mode", default="r2", choices=["r2", "perturb", "both"])
     ap.add_argument("--tag", default="")
     args = ap.parse_args()
 
@@ -166,8 +167,8 @@ def main() -> int:
             for mode in args.modes.split(","):
                 if mode == "conformal" and len(X_val) < W + 10:
                     continue
-                plugin = KGPlugin(edges, lag=lag,
-                                  mode=("conformal" if mode == "conformal" else "rerank"))
+                plugin = KGPlugin(edges, lag=lag, mode=mode,
+                                  gate_mode=args.gate_mode)
                 if mode in ("conformal", "both"):
                     plugin.fit(X_fit, W, S, X_val, base.score(X_val))
                 else:
